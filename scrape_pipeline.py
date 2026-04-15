@@ -1,6 +1,5 @@
 import os
 import re
-import time
 from pathlib import Path
 from dotenv import load_dotenv
 import requests
@@ -47,3 +46,29 @@ for r in results:
     print(f"  - {r['title']}")
     print(f"    {r['url']}")
     print(f"    markdown length: {len(r.get('markdown') or '')} chars")
+
+# --- Step 02: Save results to markdown files ---
+
+output_dir = Path("knowledge/raw")
+output_dir.mkdir(parents=True, exist_ok=True)
+
+today = date.today().isoformat()
+
+for r in results:
+    slug = url_to_slug(r["url"])
+    filename = f"{slug}.md"
+    filepath = output_dir / filename
+
+    markdown_content = r.get("markdown") or ""
+
+    content = f"""---
+title: "{r.get('title', 'Untitled')}"
+url: "{r['url']}"
+fetched_at: "{today}"
+---
+
+{markdown_content}
+"""
+
+    filepath.write_text(content)
+    print(f"Saved: {filepath} ({len(markdown_content)} chars)")
